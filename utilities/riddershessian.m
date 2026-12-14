@@ -18,6 +18,7 @@ function [hessf, err] = riddershessian(f, x, varargin)
 %    varargin{1}.max_steps   Maximum number of steps in h (default: 100)
 %    varargin{1}.tf          Terminate if last step worse than preceding by a factor of tf
 %                            (default: 2)
+%    varargin{1}.tol_rid     Terminate if error is lower than this (default: 1e-5). 
 
     n = length(x);
 
@@ -27,6 +28,7 @@ function [hessf, err] = riddershessian(f, x, varargin)
     options.min_steps  = 3;
     options.max_steps  = 100;
     options.tf         = 2;
+    options.tol_rid    = 1e-5;
     hessf              = NaN(n);
     err                = NaN(n);
     
@@ -52,6 +54,9 @@ function [hessf, err] = riddershessian(f, x, varargin)
         
         if isfield(options_ovr,'tf')
             options.tf = options_ovr.tf;
+        end
+        if isfield(options_ovr,'tol_rid')
+            options.tol_rid = options_ovr.tol_rid;
         end
     end
     

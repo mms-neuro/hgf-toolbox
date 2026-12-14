@@ -10,7 +10,7 @@ function optim = quasinewton_optim(f, init, varargin)
 %       tolArg     Convergence tolerance in the argument
 %       maxIter    Maximum number of iterations
 %       maxRegu    Maximum number of regularizations
-%       verbose    Boolean flag to turn output on (true) or off (false)
+%       verbose    Boolean flag to turn output on (true or 2 for more) or off (false)
 % OUTPUT:
 %     optim        Structure containing results in the following fields
 %       valMin     The value of the function at its minimum
@@ -30,6 +30,7 @@ maxIter = 1e3;
 maxRegu = 4;
 maxRst  = 4;
 optIter = 0;
+tol_rid = 1e-5;
 
 % Overrides
 if nargin > 2
@@ -65,6 +66,9 @@ if nargin > 2
     
     if isfield(options, 'optIter')
         optIter = options.optIter;
+    end
+    if isfield(options, 'tol_rid')
+        tol_rid = options.tol_rid;
     end
 end
 
@@ -102,6 +106,7 @@ end
 
 % Calculate gradient
 gradoptions.min_steps = 10;
+gradoptions.tol_rid = tol_rid;
 grad = riddersgradient(f, x, gradoptions);
 
 % Initialize negative Sigma (here called T) as the unit matrix
@@ -127,9 +132,20 @@ for i = 1:maxIter
     
     % Limit step size
     stepSize = sqrt(descvec'*descvec);
+    if verbose > 1
+        fprintf('Step size %0.2f (max %0.1f)',stepSize,maxStep)
+        fprintf('\tDirection: cos(theta)=%0.1f',grad*descvec./norm(grad)./norm(descvec))
+        fprintf('\tGradSlope=%0.2f\n',grad*descvec./norm(descvec))        
+    end
     if stepSize > maxStep
         descvec = descvec*maxStep/sqrt(descvec'*descvec);
+        % Fix: Update slope as well.
+        slope = grad*descvec; 
     end
+    if verbose > 1
+        fprintf('\tDirDeriv=%0.5f\n',grad*descvec)
+    end
+    
         
     regucount = 0;
     % Move in the descent direction, looping through regularizations
@@ -147,7 +163,9 @@ for i = 1:maxIter
         else
             dval = newval-val;
         end
-        
+        if verbose > 1
+            fprintf('it:%02d reg:%02d dv:%0.6f pbnd:%0.6f ts:%0.6f sec:%0.6f\n',i,j,dval*1e4,t*grad*descvec,t*slope,dval./t)
+        end
         % Stop if the new value is sufficiently smaller
         if dval < 1e-4*t*slope
             break

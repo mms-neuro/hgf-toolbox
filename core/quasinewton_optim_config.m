@@ -22,6 +22,7 @@ c.maxRst  = 10;
 c.nRandInit = 0;
 c.seedRandInit = NaN;
 c.optIter = 1;
+c.tol_rid = 1e-5;
 
 % Algorithm filehandle
 c.opt_algo = @quasinewton_optim;

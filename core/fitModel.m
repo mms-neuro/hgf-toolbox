@@ -510,6 +510,7 @@ d     = length(opt_idx);
 % Numerical computation of the Hessian of the negative log-joint at the MAP estimate
 options.init_h    = 1;
 options.min_steps = 10;
+options.rid_tol   = 1e-5; 
 H = riddershessian(obj_fun, optres.argMin, options);
 
 % Use the Hessian from the optimization, if available,

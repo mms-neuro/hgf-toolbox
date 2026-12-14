@@ -19,6 +19,7 @@ function [dcrf, err] = riddersdiffcross(f, x, varargin)
 %    varargin{1}.max_steps   Maximum number of steps in h (default: 100)
 %    varargin{1}.tf          Terminate if last step worse than preceding by a factor of tf
 %                            (default: 2)
+%    varargin{1}.tol_rid    Terminate if error is lower than this (default: 1e-5). 
     
     % Defaults
     init_h     = 1;
@@ -28,6 +29,7 @@ function [dcrf, err] = riddersdiffcross(f, x, varargin)
     tf         = 2;
     dcrf       = NaN;
     err        = realmax;
+    tol_rid    = 1e-5;
     
     % Overrides
     if nargin > 2
@@ -51,6 +53,9 @@ function [dcrf, err] = riddersdiffcross(f, x, varargin)
         
         if isfield(options,'tf')
             tf = options.tf;
+        end
+        if isfield(options,'tol_rid')
+            tol_rid = options.tol_rid;
         end
     end
     
@@ -99,7 +104,8 @@ function [dcrf, err] = riddersdiffcross(f, x, varargin)
 
         % Stop if errors start increasing (to be expected for very small
         % values of h)
-        if i > min_steps && abs(P(i,i)-P(i-1,i-1)) > tf*err
+        % and if errors are below tol_rid (to fix problems with too early termination)
+        if i > min_steps && abs(P(i,i)-P(i-1,i-1)) > tf*err && abs(err) < tol_rid
             return
         end
     end
