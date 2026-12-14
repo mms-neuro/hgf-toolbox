@@ -164,7 +164,7 @@ for i = 1:maxIter
             dval = newval-val;
         end
         if verbose > 1
-            fprintf('it:%02d reg:%02d dv:%0.6f pbnd:%0.6f ts:%0.6f sec:%0.6f\n',i,j,dval*1e4,t*grad*descvec,t*slope,dval./t)
+            fprintf('it:%02d reg:%02d dv:%0.6f sl:%0.6f sec:%0.6f\n',i,j,dval*1e4,slope,dval./t)
         end
         % Stop if the new value is sufficiently smaller
         if dval < 1e-4*t*slope
